@@ -73,6 +73,7 @@ html, body {
 				height: 240px;
 				object-fit: cover;
 				display: block;
+				backface-visibility: hidden;
 			}
 		}
 		figcaption {
@@ -83,6 +84,7 @@ html, body {
 
 				color: #a7a0a2;
 				font-size: 16px;
+				backface-visibility: hidden;
 			}
 
 			.img-back{
@@ -245,6 +247,153 @@ html, body {
 		text-align: center;
 		cursor: pointer;
 		font-weight: bold;
+	}
+}
+
+/* 暂停/播放按钮样式 */
+.controller-unit.play-pause-button {
+	background: #4a90d9;
+	position: relative;
+	transition: background-color .3s, transform .6s ease-in-out;
+	transform: scale(.8);
+
+	&:hover {
+		background: #357abd;
+	}
+
+	&::after {
+		content: '';
+		display: none;
+	}
+
+	/* 播放状态 - 显示暂停图标 */
+	&.playing {
+		background: #e74c3c;
+
+		&:hover {
+			background: #c0392b;
+		}
+
+		/* 暂停图标 - 两个竖线 */
+		&::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 35%;
+			transform: translate(-50%, -50%);
+			width: 4px;
+			height: 12px;
+			background: #ffffff;
+		}
+
+		&::after {
+			content: '';
+			display: block;
+			position: absolute;
+			top: 50%;
+			left: 65%;
+			transform: translate(-50%, -50%);
+			width: 4px;
+			height: 12px;
+			background: #ffffff;
+		}
+	}
+
+	/* 暂停状态 - 显示播放图标 */
+	&.paused {
+		/* 播放图标 - 三角形 */
+		&::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 55%;
+			transform: translate(-50%, -50%);
+			width: 0;
+			height: 0;
+			border-style: solid;
+			border-width: 6px 0 6px 10px;
+			border-color: transparent transparent transparent #ffffff;
+		}
+	}
+}
+
+/* 编辑提示文字样式 */
+.edit-hint {
+	position: absolute;
+	bottom: 10px;
+	right: 10px;
+	font-size: 12px;
+	color: #888888;
+	font-style: italic;
+}
+
+/* 编辑容器样式 */
+.edit-container {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	width: 100%;
+}
+
+/* 编辑文本域样式 */
+.edit-textarea {
+	flex: 1;
+	width: 100%;
+	height: 100%;
+	padding: 10px;
+	border: 2px solid #4a90d9;
+	border-radius: 5px;
+	font-size: 18px;
+	line-height: 1.5;
+	resize: none;
+	background: #ffffff;
+	box-sizing: border-box;
+	margin-bottom: 10px;
+	outline: none;
+
+	&::placeholder {
+		color: #cccccc;
+	}
+}
+
+/* 颜色选择器容器样式 */
+.color-picker-container {
+	display: flex;
+	align-items: center;
+	margin-bottom: 10px;
+	font-size: 14px;
+	color: #666666;
+
+	label {
+		margin-right: 10px;
+	}
+}
+
+/* 颜色选择器样式 */
+.color-picker {
+	width: 40px;
+	height: 30px;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	cursor: pointer;
+	padding: 0;
+	background: none;
+}
+
+/* 保存按钮样式 */
+.save-button {
+	background: #4a90d9;
+	color: #ffffff;
+	border: none;
+	padding: 8px 20px;
+	border-radius: 5px;
+	font-size: 14px;
+	cursor: pointer;
+	transition: background-color .3s;
+	align-self: flex-end;
+
+	&:hover {
+		background: #357abd;
 	}
 }
 /* controller -- end */
