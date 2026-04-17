@@ -73,6 +73,7 @@ html, body {
 				height: 240px;
 				object-fit: cover;
 				display: block;
+				backface-visibility: hidden;
 			}
 		}
 		figcaption {
@@ -83,6 +84,7 @@ html, body {
 
 				color: #a7a0a2;
 				font-size: 16px;
+				backface-visibility: hidden;
 			}
 
 			.img-back{

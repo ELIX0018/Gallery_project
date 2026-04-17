@@ -41,6 +41,13 @@ var ImgFigure = React.createClass({
 			return;
 		}
 
+		// 如果图片已经翻转（显示背面），点击不翻转，只响应双击编辑
+		if (this.props.arrange.isInverse) {
+			e.stopPropagation();
+			e.preventDefault();
+			return;
+		}
+
 		if(this.props.arrange.isCenter) {
 			this.props.inverse();
 		} else {
