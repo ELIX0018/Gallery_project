@@ -101,8 +101,8 @@ html, body {
 
 				width: 320px;
 				height: 360px;
-				padding: 50px 40px;
-				overflow: auto;
+				padding: 10px 15px 15px 15px;
+				overflow: hidden;
 				margin: 0;
 
 				color: #a7a0a2;
@@ -403,6 +403,67 @@ html, body {
 
 	&:hover {
 		background: #357abd;
+	}
+}
+
+/* 返回按钮样式 */
+.flip-back-button {
+	background: #666666;
+	color: #ffffff;
+	border: none;
+	padding: 6px 15px;
+	border-radius: 4px;
+	font-size: 13px;
+	cursor: pointer;
+	transition: background-color .3s;
+	margin-bottom: 10px;
+
+	&:hover {
+		background: #555555;
+	}
+}
+
+/* 背面文字区域样式 */
+.img-back p {
+	margin: 0;
+	padding: 0;
+	height: calc(100% - 50px);
+	overflow-y: auto;
+	word-wrap: break-word;
+}
+
+/* 编辑容器样式 - 修复高度问题 */
+.edit-container {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+/* 编辑文本域样式 - 修复高度问题 */
+.edit-textarea {
+	flex: 1;
+	width: 100%;
+	min-height: 80px;
+	max-height: 180px;
+	padding: 10px;
+	border: 2px solid #4a90d9;
+	border-radius: 5px;
+	font-size: 18px;
+	line-height: 1.5;
+	resize: none;
+	background: #ffffff;
+	box-sizing: border-box;
+	margin-bottom: 10px;
+	margin-top: 0;
+	outline: none;
+	overflow-y: auto;
+
+	&::placeholder {
+		color: #cccccc;
 	}
 }
 /* controller -- end */

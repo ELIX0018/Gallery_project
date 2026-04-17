@@ -68,6 +68,15 @@ var ImgFigure = React.createClass({
 	},
 
 	/*
+	 * 点击返回按钮 - 翻转回正面
+	 */
+	handleFlipBack: function(e) {
+		this.props.inverse();
+		e.stopPropagation();
+		e.preventDefault();
+	},
+
+	/*
 	 * 双击处理函数 - 开始编辑
 	 */
 	handleDoubleClick: function(e) {
@@ -91,6 +100,14 @@ var ImgFigure = React.createClass({
 	 */
 	handleColorChange: function(e) {
 		this.props.onColorChange(e.target.value);
+	},
+
+	/*
+	 * 点击颜色选择器 - 阻止事件冒泡但不阻止默认行为
+	 */
+	handleColorPickerClick: function(e) {
+		// 只阻止事件冒泡，不阻止默认行为，让颜色选择器正常工作
+		e.stopPropagation();
 	},
 
 	/*
@@ -133,12 +150,20 @@ var ImgFigure = React.createClass({
 		var imgFigureClassName = "img-figure";
 		imgFigureClassName += this.props.arrange.isInverse ? ' is-inverse' : '';
 
+		// 返回按钮
+		var flipBackButton = (
+			<button className="flip-back-button" onClick={this.handleFlipBack}>
+				返回
+			</button>
+		);
+
 		// 编辑模式下的内容
 		var backContent;
 		if (this.props.isEditing) {
 			backContent = (
 				<div className="img-back" onClick={this.handleEditAreaClick}>
 					<div className="edit-container">
+						{flipBackButton}
 						<textarea 
 							className="edit-textarea"
 							value={this.props.imageText}
@@ -146,7 +171,7 @@ var ImgFigure = React.createClass({
 							style={{color: this.props.textColor}}
 							placeholder="输入纪念文字..."
 						/>
-						<div className="color-picker-container">
+						<div className="color-picker-container" onClick={this.handleColorPickerClick}>
 							<label>字体颜色:</label>
 							<input 
 								type="color" 
@@ -168,6 +193,7 @@ var ImgFigure = React.createClass({
 					onClick={this.handleBackClick}
 					onDoubleClick={this.handleDoubleClick}
 				>
+					{flipBackButton}
 					<p style={{color: this.props.textColor}}>
 						{this.props.imageText}
 					</p>
