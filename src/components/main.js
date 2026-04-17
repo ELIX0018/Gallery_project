@@ -31,18 +31,11 @@ function get30DegRandom() {
 
 var ImgFigure = React.createClass({
 	/*
-	 * imgFigure的点击处理函数
+	 * imgFigure的点击处理函数 - 用于正面点击
 	 */
-	handleClick: function(e) {
-		// 如果正在编辑，不处理点击翻转
+	handleFrontClick: function(e) {
+		// 如果正在编辑，不处理点击
 		if (this.props.isEditing) {
-			e.stopPropagation();
-			e.preventDefault();
-			return;
-		}
-
-		// 如果图片已经翻转（显示背面），点击不翻转，只响应双击编辑
-		if (this.props.arrange.isInverse) {
 			e.stopPropagation();
 			e.preventDefault();
 			return;
@@ -59,11 +52,27 @@ var ImgFigure = React.createClass({
 	},
 
 	/*
+	 * 背面的点击处理函数
+	 */
+	handleBackClick: function(e) {
+		// 如果正在编辑，不处理
+		if (this.props.isEditing) {
+			e.stopPropagation();
+			e.preventDefault();
+			return;
+		}
+
+		// 点击背面不做任何操作（不翻转回去）
+		e.stopPropagation();
+		e.preventDefault();
+	},
+
+	/*
 	 * 双击处理函数 - 开始编辑
 	 */
 	handleDoubleClick: function(e) {
-		// 只有当图片翻转后（显示背面）才允许编辑
-		if (this.props.arrange.isInverse) {
+		// 只有当图片翻转后（显示背面）且不在编辑模式时才允许编辑
+		if (this.props.arrange.isInverse && !this.props.isEditing) {
 			this.props.startEditing();
 		}
 		e.stopPropagation();
@@ -156,7 +165,7 @@ var ImgFigure = React.createClass({
 			backContent = (
 				<div 
 					className="img-back" 
-					onClick={this.handleClick}
+					onClick={this.handleBackClick}
 					onDoubleClick={this.handleDoubleClick}
 				>
 					<p style={{color: this.props.textColor}}>
@@ -168,10 +177,10 @@ var ImgFigure = React.createClass({
 		}
 
 		return (
-			<figure className={imgFigureClassName} style={styleObj} onClick={this.handleClick}>
-				<img src={this.props.data.imageURL} alt={this.props.data.title}/>
+			<figure className={imgFigureClassName} style={styleObj}>
+				<img src={this.props.data.imageURL} alt={this.props.data.title} onClick={this.handleFrontClick}/>
 				<figcaption>
-					<h2 className="img-title">{this.props.data.title}</h2>
+					<h2 className="img-title" onClick={this.handleFrontClick}>{this.props.data.title}</h2>
 					{backContent}
 				</figcaption>
 			</figure>

@@ -74,10 +74,15 @@ html, body {
 				object-fit: cover;
 				display: block;
 				backface-visibility: hidden;
+				position: relative;
+				z-index: 1;
 			}
 		}
 		figcaption {
 			text-align: center;
+			position: relative;
+			height: 100%;
+			transform-style: preserve-3d;
 
 			.img-title {
 				margin: 20px 0 0 0;
@@ -85,17 +90,20 @@ html, body {
 				color: #a7a0a2;
 				font-size: 16px;
 				backface-visibility: hidden;
+				position: relative;
+				z-index: 1;
 			}
 
 			.img-back{
 				position: absolute;
-				left: 0;
-				top: 0;
+				left: -40px;
+				top: -40px;
 
-				width: 100%;
-				height: 100%;
+				width: 320px;
+				height: 360px;
 				padding: 50px 40px;
 				overflow: auto;
+				margin: 0;
 
 				color: #a7a0a2;
 				font-size: 22px;
@@ -108,6 +116,7 @@ html, body {
 				// translateZ(1px) 为了解决Safari的bug
 				transform: rotateY(180deg) translateZ(1px);
 				backface-visibility: hidden;
+				z-index: 2;
 			}
 		}
 	}
