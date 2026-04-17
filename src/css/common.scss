@@ -55,6 +55,7 @@ html, body {
 			width: 320px;
 			height: 360px;
 			padding: 40px;
+			margin: 0;
 
 			background: #ffffff;
 
@@ -63,6 +64,7 @@ html, body {
 			transform-origin: 0 50% 0;
 			transform-style: preserve-3d;
 			transition: transform .6s ease-in-out, left .6s ease-in-out, top .6s ease-in-out;
+			overflow: hidden;
 
 			&.is-inverse {
 				transform: translate(320px) rotateY(180deg);
@@ -81,7 +83,9 @@ html, body {
 		figcaption {
 			text-align: center;
 			position: relative;
-			height: 100%;
+			height: auto;
+			margin: 0;
+			padding: 0;
 			transform-style: preserve-3d;
 
 			.img-title {
@@ -342,23 +346,29 @@ html, body {
 	flex-direction: column;
 	height: 100%;
 	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
 }
 
 /* 编辑文本域样式 */
 .edit-textarea {
 	flex: 1;
 	width: 100%;
-	height: 100%;
-	padding: 10px;
+	min-height: 60px;
+	max-height: 150px;
+	padding: 8px;
 	border: 2px solid #4a90d9;
 	border-radius: 5px;
-	font-size: 18px;
-	line-height: 1.5;
+	font-size: 16px;
+	line-height: 1.4;
 	resize: none;
 	background: #ffffff;
 	box-sizing: border-box;
-	margin-bottom: 10px;
+	margin-bottom: 8px;
+	margin-top: 0;
 	outline: none;
+	overflow-y: auto;
 
 	&::placeholder {
 		color: #cccccc;
@@ -369,8 +379,8 @@ html, body {
 .color-picker-container {
 	display: flex;
 	align-items: center;
-	margin-bottom: 10px;
-	font-size: 14px;
+	margin-bottom: 8px;
+	font-size: 13px;
 	color: #666666;
 
 	label {
@@ -380,8 +390,8 @@ html, body {
 
 /* 颜色选择器样式 */
 .color-picker {
-	width: 40px;
-	height: 30px;
+	width: 35px;
+	height: 28px;
 	border: 1px solid #cccccc;
 	border-radius: 3px;
 	cursor: pointer;
@@ -394,9 +404,9 @@ html, body {
 	background: #4a90d9;
 	color: #ffffff;
 	border: none;
-	padding: 8px 20px;
-	border-radius: 5px;
-	font-size: 14px;
+	padding: 6px 16px;
+	border-radius: 4px;
+	font-size: 13px;
 	cursor: pointer;
 	transition: background-color .3s;
 	align-self: flex-end;
@@ -411,12 +421,12 @@ html, body {
 	background: #666666;
 	color: #ffffff;
 	border: none;
-	padding: 6px 15px;
+	padding: 5px 12px;
 	border-radius: 4px;
-	font-size: 13px;
+	font-size: 12px;
 	cursor: pointer;
 	transition: background-color .3s;
-	margin-bottom: 10px;
+	margin-bottom: 8px;
 
 	&:hover {
 		background: #555555;
@@ -430,40 +440,5 @@ html, body {
 	height: calc(100% - 50px);
 	overflow-y: auto;
 	word-wrap: break-word;
-}
-
-/* 编辑容器样式 - 修复高度问题 */
-.edit-container {
-	display: flex;
-	flex-direction: column;
-	height: 100%;
-	width: 100%;
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0;
-}
-
-/* 编辑文本域样式 - 修复高度问题 */
-.edit-textarea {
-	flex: 1;
-	width: 100%;
-	min-height: 80px;
-	max-height: 180px;
-	padding: 10px;
-	border: 2px solid #4a90d9;
-	border-radius: 5px;
-	font-size: 18px;
-	line-height: 1.5;
-	resize: none;
-	background: #ffffff;
-	box-sizing: border-box;
-	margin-bottom: 10px;
-	margin-top: 0;
-	outline: none;
-	overflow-y: auto;
-
-	&::placeholder {
-		color: #cccccc;
-	}
 }
 /* controller -- end */
