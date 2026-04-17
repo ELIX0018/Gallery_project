@@ -31,15 +31,98 @@ function get30DegRandom() {
 
 var ImgFigure = React.createClass({
 	/*
-	 * imgFigure的点击处理函数
+	 * imgFigure的点击处理函数 - 用于正面点击
 	 */
-	handleClick: function(e) {
+	handleFrontClick: function(e) {
+		// 如果正在编辑，不处理点击
+		if (this.props.isEditing) {
+			e.stopPropagation();
+			e.preventDefault();
+			return;
+		}
+
 		if(this.props.arrange.isCenter) {
 			this.props.inverse();
 		} else {
 			this.props.center();
 		}
 
+		e.stopPropagation();
+		e.preventDefault();
+	},
+
+	/*
+	 * 背面的点击处理函数
+	 */
+	handleBackClick: function(e) {
+		// 如果正在编辑，不处理
+		if (this.props.isEditing) {
+			e.stopPropagation();
+			e.preventDefault();
+			return;
+		}
+
+		// 点击背面不做任何操作（不翻转回去）
+		e.stopPropagation();
+		e.preventDefault();
+	},
+
+	/*
+	 * 点击返回按钮 - 翻转回正面
+	 */
+	handleFlipBack: function(e) {
+		this.props.inverse();
+		e.stopPropagation();
+		e.preventDefault();
+	},
+
+	/*
+	 * 双击处理函数 - 开始编辑
+	 */
+	handleDoubleClick: function(e) {
+		// 只有当图片翻转后（显示背面）且不在编辑模式时才允许编辑
+		if (this.props.arrange.isInverse && !this.props.isEditing) {
+			this.props.startEditing();
+		}
+		e.stopPropagation();
+		e.preventDefault();
+	},
+
+	/*
+	 * 文字变化处理
+	 */
+	handleTextChange: function(e) {
+		this.props.onTextChange(e.target.value);
+	},
+
+	/*
+	 * 颜色变化处理
+	 */
+	handleColorChange: function(e) {
+		this.props.onColorChange(e.target.value);
+	},
+
+	/*
+	 * 点击颜色选择器 - 阻止事件冒泡但不阻止默认行为
+	 */
+	handleColorPickerClick: function(e) {
+		// 只阻止事件冒泡，不阻止默认行为，让颜色选择器正常工作
+		e.stopPropagation();
+	},
+
+	/*
+	 * 点击外部区域结束编辑
+	 */
+	handleEditAreaClick: function(e) {
+		e.stopPropagation();
+		e.preventDefault();
+	},
+
+	/*
+	 * 点击保存按钮
+	 */
+	handleSaveClick: function(e) {
+		this.props.stopEditing();
 		e.stopPropagation();
 		e.preventDefault();
 	},
@@ -67,16 +150,64 @@ var ImgFigure = React.createClass({
 		var imgFigureClassName = "img-figure";
 		imgFigureClassName += this.props.arrange.isInverse ? ' is-inverse' : '';
 
-		return (
-			<figure className={imgFigureClassName} style={styleObj} onClick={this.handleClick}>
-				<img src={this.props.data.imageURL} alt={this.props.data.title}/>
-				<figcaption>
-					<h2 className="img-title">{this.props.data.title}</h2>
-					<div className="img-back" onClick={this.handleClick}>
-						<p>
-							{this.props.data.desc}
-						</p>
+		// 返回按钮
+		var flipBackButton = (
+			<button className="flip-back-button" onClick={this.handleFlipBack}>
+				返回
+			</button>
+		);
+
+		// 编辑模式下的内容
+		var backContent;
+		if (this.props.isEditing) {
+			backContent = (
+				<div className="img-back" onClick={this.handleEditAreaClick}>
+					<div className="edit-container">
+						{flipBackButton}
+						<textarea 
+							className="edit-textarea"
+							value={this.props.imageText}
+							onChange={this.handleTextChange}
+							style={{color: this.props.textColor}}
+							placeholder="输入纪念文字..."
+						/>
+						<div className="color-picker-container" onClick={this.handleColorPickerClick}>
+							<label>字体颜色:</label>
+							<input 
+								type="color" 
+								value={this.props.textColor}
+								onChange={this.handleColorChange}
+								className="color-picker"
+							/>
+						</div>
+						<button className="save-button" onClick={this.handleSaveClick}>
+							保存
+						</button>
 					</div>
+				</div>
+			);
+		} else {
+			backContent = (
+				<div 
+					className="img-back" 
+					onClick={this.handleBackClick}
+					onDoubleClick={this.handleDoubleClick}
+				>
+					{flipBackButton}
+					<p style={{color: this.props.textColor}}>
+						{this.props.imageText}
+					</p>
+					<span className="edit-hint">双击编辑</span>
+				</div>
+			);
+		}
+
+		return (
+			<figure className={imgFigureClassName} style={styleObj}>
+				<img src={this.props.data.imageURL} alt={this.props.data.title} onClick={this.handleFrontClick}/>
+				<figcaption>
+					<h2 className="img-title" onClick={this.handleFrontClick}>{this.props.data.title}</h2>
+					{backContent}
 				</figcaption>
 			</figure>
 		)
@@ -133,6 +264,8 @@ var GalleryByReactApp = React.createClass({
 	},
 
 	maxUserImages: 5,
+	autoPlayInterval: 5000,	// 自动播放间隔5秒
+	pauseDuration: 10000,		// 手动操作后暂停10秒
 
 	/*
 	 * 处理图片上传
@@ -267,6 +400,66 @@ var GalleryByReactApp = React.createClass({
 	},
 
 	/*
+	 * 获取图片的背面文字
+	 */
+	getImageText: function(index) {
+		var imageTexts = this.state.imageTexts;
+		// 如果有自定义文字则返回，否则返回默认文字
+		return imageTexts[index] !== undefined ? imageTexts[index] : '留下一些纪念....';
+	},
+
+	/*
+	 * 设置图片的背面文字
+	 */
+	setImageText: function(index, text) {
+		var imageTexts = Object.assign({}, this.state.imageTexts);
+		imageTexts[index] = text;
+		this.setState({
+			imageTexts: imageTexts
+		});
+	},
+
+	/*
+	 * 获取图片的文字颜色
+	 */
+	getImageTextColor: function(index) {
+		var imageTextColors = this.state.imageTextColors;
+		// 如果有自定义颜色则返回，否则返回默认颜色（深灰色）
+		return imageTextColors[index] !== undefined ? imageTextColors[index] : '#a7a0a2';
+	},
+
+	/*
+	 * 设置图片的文字颜色
+	 */
+	setImageTextColor: function(index, color) {
+		var imageTextColors = Object.assign({}, this.state.imageTextColors);
+		imageTextColors[index] = color;
+		this.setState({
+			imageTextColors: imageTextColors
+		});
+	},
+
+	/*
+	 * 开始编辑图片文字
+	 */
+	startEditing: function(index) {
+		// 暂停自动播放
+		this.pauseAutoPlay();
+		this.setState({
+			editingIndex: index
+		});
+	},
+
+	/*
+	 * 结束编辑图片文字
+	 */
+	stopEditing: function() {
+		this.setState({
+			editingIndex: null
+		});
+	},
+
+	/*
  	 * 重新布局所有图片
  	 * @param centerIndex 指定居中排布哪个图片
  	 */
@@ -343,9 +536,79 @@ var GalleryByReactApp = React.createClass({
  		imgsArrangeArr.splice(centerIndex, 0, imgsArrangeCenterArr[0]);
 
  		this.setState({
- 			imgsArrangeArr: imgsArrangeArr
+ 			imgsArrangeArr: imgsArrangeArr,
+ 			currentCenterIndex: centerIndex
  		});
  	},
+
+	/*
+	 * 开始自动播放
+	 */
+	startAutoPlay: function() {
+		if (this.autoPlayTimer) {
+			clearInterval(this.autoPlayTimer);
+		}
+
+		this.autoPlayTimer = setInterval(function() {
+			var displayData = this.getDisplayData();
+			var currentIndex = this.state.currentCenterIndex;
+			var nextIndex = (currentIndex + 1) % displayData.length;
+			
+			this.rearrange(nextIndex);
+		}.bind(this), this.autoPlayInterval);
+
+		this.setState({
+			isPlaying: true
+		});
+	},
+
+	/*
+	 * 停止自动播放
+	 */
+	stopAutoPlay: function() {
+		if (this.autoPlayTimer) {
+			clearInterval(this.autoPlayTimer);
+			this.autoPlayTimer = null;
+		}
+
+		this.setState({
+			isPlaying: false
+		});
+	},
+
+	/*
+	 * 切换播放/暂停状态
+	 */
+	togglePlay: function() {
+		if (this.state.isPlaying) {
+			this.stopAutoPlay();
+		} else {
+			this.startAutoPlay();
+		}
+	},
+
+	/*
+	 * 暂停自动播放一段时间（用于手动操作后）
+	 */
+	pauseAutoPlay: function() {
+		if (this.autoPlayTimer) {
+			clearInterval(this.autoPlayTimer);
+			this.autoPlayTimer = null;
+		}
+
+		this.setState({
+			isPlaying: false
+		});
+
+		// 设置暂停定时器
+		if (this.pauseTimer) {
+			clearTimeout(this.pauseTimer);
+		}
+
+		this.pauseTimer = setTimeout(function() {
+			this.startAutoPlay();
+		}.bind(this), this.pauseDuration);
+	},
 
  	/*
  	 * 利用rearrange函数，居中对应index的图片
@@ -354,30 +617,37 @@ var GalleryByReactApp = React.createClass({
  	 */
 	center: function(index) {
 		return function() {
+			// 手动选择图片时暂停自动播放
+			this.pauseAutoPlay();
 			this.rearrange(index);
 		}.bind(this);
 	},
 
  	getInitialState: function() {
- 		return {
- 			imgsArrangeArr: [
- 				/*{
- 					pos: {
- 						left: '0',
- 						top: '0'
- 					},
- 					// 旋转角度
- 					rotate: 0,
- 					// 图片正反面，默认正面false
- 					isInverse: false,
- 					// 图片是否居中
- 					isCenter: false
- 				}*/
- 			],
+		return {
+			imgsArrangeArr: [
+				/*{
+					pos: {
+						left: '0',
+						top: '0'
+					},
+					// 旋转角度
+					rotate: 0,
+					// 图片正反面，默认正面false
+					isInverse: false,
+					// 图片是否居中
+					isCenter: false
+				}*/
+			],
 			userImages: [],
-			replacedIndices: []
- 		};
- 	},
+			replacedIndices: [],
+			isPlaying: true,		// 是否正在自动播放
+			currentCenterIndex: 0,	// 当前居中的图片索引
+			imageTexts: {},			// 存储每张图片的自定义文字
+			imageTextColors: {},	// 存储每张图片的文字颜色
+			editingIndex: null		// 当前正在编辑的图片索引
+		};
+	},
 
 	// 组件加载以后，为每张图片计算其位置范围
 	componentDidMount: function(){
@@ -416,6 +686,19 @@ var GalleryByReactApp = React.createClass({
 		this.Constant.vPosRange.x[1] = halfStageW;
 
 		this.rearrange(0);
+
+		// 启动自动播放
+		this.startAutoPlay();
+	},
+
+	// 组件卸载时清理定时器
+	componentWillUnmount: function() {
+		if (this.autoPlayTimer) {
+			clearInterval(this.autoPlayTimer);
+		}
+		if (this.pauseTimer) {
+			clearTimeout(this.pauseTimer);
+		}
 	},
 
 	render: function(){
@@ -439,7 +722,25 @@ var GalleryByReactApp = React.createClass({
 				}
 			};
 
-			imgFigures.push(<ImgFigure key={index} data={value} ref={'imgFigure' + index} arrange = {this.state.imgsArrangeArr[index]} inverse={this.inverse(index)} center={this.center(index)} />);
+			var isEditing = this.state.editingIndex === index;
+
+			imgFigures.push(
+				<ImgFigure 
+					key={index} 
+					data={value} 
+					ref={'imgFigure' + index} 
+					arrange={this.state.imgsArrangeArr[index]} 
+					inverse={this.inverse(index)} 
+					center={this.center(index)}
+					isEditing={isEditing}
+					imageText={this.getImageText(index)}
+					textColor={this.getImageTextColor(index)}
+					startEditing={this.startEditing.bind(this, index)}
+					stopEditing={this.stopEditing}
+					onTextChange={this.setImageText.bind(this, index)}
+					onColorChange={this.setImageTextColor.bind(this, index)}
+				/>
+			);
 
 			// 只有未被替换的原始图片才显示控制按钮
 			if (!value.isReplaced) {
@@ -506,12 +807,23 @@ var GalleryByReactApp = React.createClass({
 			);
 		}
 
+		// 创建暂停/播放按钮
+		var playPauseButton = (
+			<span 
+				className={"controller-unit play-pause-button " + (this.state.isPlaying ? 'playing' : 'paused')}
+				onClick={this.togglePlay}
+			>
+				{this.state.isPlaying ? '⏸' : '▶'}
+			</span>
+		);
+
 		return (
 			<section className="stage" ref="stage">
 				<section className="img-sec">
 					{imgFigures}
 				</section>
 				<nav className="controller-nav">
+					{playPauseButton}
 					{controllerUnits}
 					{userImageButtons}
 					{uploadButton}
